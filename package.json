@@ -1,0 +1,21 @@
+{
+  "name": "factorio-achievement-fix",
+  "version": "1.0.0",
+  "description": "Re-enable achievements in Factorio 2.0.x saves after using console commands, by patching the command-used flag in the save file.",
+  "type": "module",
+  "main": "fix.mjs",
+  "scripts": {
+    "start": "node fix.mjs"
+  },
+  "keywords": [
+    "factorio",
+    "achievements",
+    "save-editor"
+  ],
+  "license": "GPL-3.0",
+  "dependencies": {
+    "archiver": "^6.0.0",
+    "pako": "^2.1.0",
+    "yauzl": "^2.10.0"
+  }
+}

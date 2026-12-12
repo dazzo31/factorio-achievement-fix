@@ -24,7 +24,7 @@
 import fs from 'fs';
 import path from 'path';
 import yauzl from 'yauzl';
-import archiver from 'archiver';
+import { ZipArchive } from 'archiver';
 import pako from 'pako';
 
 const args = process.argv.slice(2).filter((a) => a !== '--check');
@@ -156,7 +156,7 @@ function zipUp(innerDir) {
   if (fs.existsSync(dstZip)) fs.rmSync(dstZip);
   return new Promise((resolve, reject) => {
     const output = fs.createWriteStream(dstZip);
-    const archive = archiver('zip');
+    const archive = new ZipArchive();
     output.on('close', () => {
       console.log(`[+] Wrote ${dstZip} (${fs.statSync(dstZip).size} bytes)`);
       resolve();

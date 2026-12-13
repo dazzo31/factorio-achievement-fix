@@ -62,13 +62,19 @@ const FLAG_OFFSET = -27; // relative to PF marker
 const TICK_OFFSET = -24;
 
 function extractZip(zipPath, destDir) {
+  const destRoot = path.resolve(destDir);
+  const destPrefix = destRoot.endsWith(path.sep) ? destRoot : destRoot + path.sep;
   return new Promise((resolve, reject) => {
     yauzl.open(zipPath, { lazyEntries: true }, (err, zip) => {
       if (err) return reject(err);
       zip.on('error', reject);
       zip.on('end', resolve);
       zip.on('entry', (entry) => {
-        const outPath = path.join(destDir, entry.fileName);
+        const outPath = path.resolve(destRoot, entry.fileName);
+        if (outPath !== destRoot && !outPath.startsWith(destPrefix)) {
+          zip.close();
+          return reject(new Error(`Unsafe zip entry path (path traversal rejected): ${entry.fileName}`));
+        }
         if (entry.fileName.endsWith('/')) {
           fs.mkdirSync(outPath, { recursive: true });
           return zip.readEntry();
@@ -172,15 +178,18 @@ function zipUp(innerDir) {
 
 fs.rmSync(workDir, { recursive: true, force: true });
 fs.mkdirSync(workDir, { recursive: true });
-console.log(`[+] Extracting ${srcZip} ...`);
-await extractZip(srcZip, workDir);
+try {
+  console.log(`[+] Extracting ${srcZip} ...`);
+  await extractZip(srcZip, workDir);
 
-const inner = fs.readdirSync(workDir).filter((n) => fs.statSync(path.join(workDir, n)).isDirectory());
-if (inner.length !== 1) throw new Error(`expected 1 folder inside the save zip, got: ${inner.join(', ')}`);
-const innerDir = path.join(workDir, inner[0]);
+  const inner = fs.readdirSync(workDir).filter((n) => fs.statSync(path.join(workDir, n)).isDirectory());
+  if (inner.length !== 1) throw new Error(`expected 1 folder inside the save zip, got: ${inner.join(', ')}`);
+  const innerDir = path.join(workDir, inner[0]);
 
-if (patchSave(innerDir)) {
-  await zipUp(innerDir);
-  console.log(`[+] Done. Load "${fixedName}" in Factorio and enjoy your achievements!`);
+  if (patchSave(innerDir)) {
+    await zipUp(innerDir);
+    console.log(`[+] Done. Load "${fixedName}" in Factorio and enjoy your achievements!`);
+  }
+} finally {
+  fs.rmSync(workDir, { recursive: true, force: true });
 }
-fs.rmSync(workDir, { recursive: true, force: true });

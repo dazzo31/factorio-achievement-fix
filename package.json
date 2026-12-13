@@ -5,8 +5,20 @@
   "type": "module",
   "main": "fix.mjs",
   "scripts": {
-    "start": "node fix.mjs"
+    "start": "node fix.mjs",
+    "test": "node --test tests/*.test.mjs"
   },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dazzo31/factorio-achievement-fix.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dazzo31/factorio-achievement-fix/issues"
+  },
+  "homepage": "https://github.com/dazzo31/factorio-achievement-fix#readme",
   "keywords": [
     "factorio",
     "achievements",

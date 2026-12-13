@@ -1,18 +1,27 @@
 # Factorio Achievement Fix
 
+[![CI](https://github.com/dazzo31/factorio-achievement-fix/actions/workflows/ci.yml/badge.svg)](https://github.com/dazzo31/factorio-achievement-fix/actions/workflows/ci.yml)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+
 Re-enables achievements in **Factorio 2.0.x (Space Age)** saves after console commands were used.
 
 When you run a `/c` command, Factorio permanently disables achievements for that save and shows a warning on the achievements screen. This tool removes that flag from the save file. **Verified working in-game on Factorio 2.0.x Space Age saves (July 2026).**
 
 ## Usage
 
-Requires [Node.js](https://nodejs.org/) (tested on v26).
+Requires [Node.js](https://nodejs.org/) 20 or newer (tested on v22/v26).
 
 ```
-npm install
+npm ci --ignore-scripts
 node fix.mjs <SaveName>              # save in %APPDATA%\Factorio\saves
 node fix.mjs path\to\mysave.zip      # or an explicit path
 node fix.mjs <SaveName> --check      # inspect only, change nothing
+```
+
+## Testing
+
+```
+npm test
 ```
 
 The tool never modifies the original save. It writes a new save named `<SaveName>-fixed.zip` next to the original. Load `<SaveName>-fixed` in Factorio and check the achievements screen — the "achievements disabled" warning should be gone.
